@@ -5,6 +5,10 @@ Signed pacman binary repository carrying only SigmaOS packages
 always come from official Arch mirrors — this repo is a strict overlay,
 EndeavourOS `endeavouros`-style.
 
+Every package and the repository database are signed with the SigmaOS repo
+key. Package `.sig` files are embedded in `sigmaos.db`, so clients can keep
+`SigLevel = Required DatabaseOptional` without trusting unsigned packages.
+
 ## Layout
 
 ```
@@ -34,3 +38,14 @@ pkgs/sigmaos-repo-keyring/pacman.conf.snippet  # shipped inside sigmaos-repo-key
   public keys only.
 - Packages here must be SigmaOS-authored; never repackage Arch packages.
 - Bump `stable` only after the ISO/VM smoke test passes.
+
+## Status note (2026-12-03)
+
+`SigmaOS-pkgs` (`pkgs.sigmaos.org/<channel>/<arch>`, channels
+edge → rc → stable) is the **canonical** package pipeline — it already
+implements this overlay model at production scale (354 recipes,
+containerized builds, vendored PGP keys). This component remains useful as
+the lightweight stable/unstable branch scaffold and for its
+`repo-update.sh`/`repo-publish.sh` signing flow, but new package recipes
+belong in `SigmaOS-pkgs/pkgbuilds/`, not `pkgs/` here. The `calamares` and
+`sigmaos-calamares` experiments moved there.

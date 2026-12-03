@@ -11,7 +11,7 @@ KEY_ID="${SIGMAOS_REPO_KEY:-sigmaos@sigmaos.local}"
 export GNUPGHOME=/tmp/sigmaos-gnupg
 mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
 
-pacman -Syu --noconfirm --needed base-devel pacman-contrib gnupg >/dev/null
+pacman -Syu --noconfirm --needed base-devel pacman-contrib gnupg sudo >/dev/null
 
 # --- Signing key (release builds inject a real key via SIGMAOS_GPG_KEY_FILE)
 if [[ -n "${SIGMAOS_GPG_KEY_FILE:-}" ]]; then
@@ -27,10 +27,23 @@ Expire-Date: 0
 EOF
 fi
 
-# Share the keyring with the unprivileged build user.
+# Share the keyring with the unprivileged build user. Passwordless sudo lets
+# `makepkg -s` install depends/makedepends (e.g. Qt for calamares) into the
+# throwaway build container.
 id -u builder >/dev/null 2>&1 || useradd -m builder
+echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+chmod 440 /etc/sudoers.d/builder
 chmod 755 "$GNUPGHOME"
 chown -R builder:builder "$REPO_ROOT" "$GNUPGHOME"
+
+# Local staging repo: packages built earlier in this run are published here
+# immediately so later packages can resolve them as dependencies (e.g.
+# sigmaos-calamares depends on calamares). Unsigned — SigLevel Never.
+DEP_REPO=/tmp/sigmaos-dep-repo
+mkdir -p "$DEP_REPO"
+if ! grep -q '^\[local\]' /etc/pacman.conf; then
+    printf '\n[local]\nSigLevel = Never\nServer = file://%s\n' "$DEP_REPO" >> /etc/pacman.conf
+fi
 
 # --- Build each package
 BUILT=()
@@ -43,7 +56,20 @@ for pkgdir in "$REPO_ROOT"/pkgs/*/; do
     if [[ "$name" == "sigmaos-repo-keyring" ]]; then
         gpg --batch --yes --export "$KEY_ID" > "$pkgdir/sigmaos-repo.gpg"
     fi
-    su builder -c "export GNUPGHOME=$GNUPGHOME; cd /repo/pkgs/$name && makepkg -f --noconfirm"
+    su builder -c "export GNUPGHOME=$GNUPGHOME; \
+        export PACKAGER='SigmaOS Team <sigmaos@sigmaos.local>'; \
+        cd /repo/pkgs/$name && makepkg -f -s --noconfirm --sign --key '$KEY_ID'"
+    # Publish the artifact into the local dep repo so later packages in this
+    # run can depend on it.
+    shopt -s nullglob
+    for artifact in "/repo/pkgs/$name"/*.pkg.tar.zst; do
+        [[ -e "$artifact" ]] || continue
+        install -m644 "$artifact" "$DEP_REPO/"
+    done
+    shopt -u nullglob
+    repo-add "$DEP_REPO/local.db.tar.gz" "$DEP_REPO"/*.pkg.tar.zst >/dev/null 2>&1 || true
+    # file:// repos still need a sync before pacman sees the new db.
+    pacman -Sy local >/dev/null 2>&1 || true
     BUILT+=("/repo/pkgs/$name")
 done
 

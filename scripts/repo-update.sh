@@ -24,15 +24,24 @@ for d in "${PKG_DIRS[@]}"; do
     [[ -d "$d" ]] || { echo "not a directory: $d" >&2; exit 1; }
     for pkg in "$d"/*.pkg.tar.*; do
         [[ -e "$pkg" ]] || continue
+        [[ "$pkg" == *.sig ]] && continue
         base="$(basename "$pkg")"
         # Refresh when content differs (e.g. rebuilt package with a new
         # embedded keyring); skip only true duplicates.
         if [[ -e "$REPO_DIR/$base" ]] && cmp -s "$pkg" "$REPO_DIR/$base"; then
             echo "skip (identical): $base"
-            continue
+        else
+            install -m644 "$pkg" "$REPO_DIR/$base"
+            echo "added: $base"
         fi
-        install -m644 "$pkg" "$REPO_DIR/$base"
-        echo "added: $base"
+        # Detached package signatures are required by pacman's
+        # SigLevel = Required policy; repo-add embeds them into the db.
+        if [[ -f "$pkg.sig" ]]; then
+            install -m644 "$pkg.sig" "$REPO_DIR/$base.sig"
+        else
+            echo "missing package signature: $pkg.sig" >&2
+            exit 1
+        fi
     done
 done
 
@@ -42,16 +51,27 @@ done
 # <name>.files symlinks automatically.
 DB_NAME="${SIGMAOS_REPO_NAME:-sigmaos}"
 shopt -s nullglob
-pkgs=("$REPO_DIR"/*.pkg.tar.*)
+pkgs=()
+for pkg in "$REPO_DIR"/*.pkg.tar.*; do
+    [[ "$pkg" == *.sig ]] || pkgs+=("$pkg")
+done
 if [[ ${#pkgs[@]} -eq 0 ]]; then
     echo "No packages in $REPO_DIR — nothing to add." >&2
     exit 1
 fi
+missing_sigs=0
+for pkg in "${pkgs[@]}"; do
+    if [[ ! -f "$pkg.sig" ]]; then
+        echo "missing repo signature for $(basename "$pkg")" >&2
+        missing_sigs=1
+    fi
+done
+[[ $missing_sigs -eq 0 ]] || exit 1
 # Rebuild the db from scratch: repo-add gets every package, and stale db
 # files signed by a previous (ephemeral) key would fail --verify.
 rm -f "$REPO_DIR"/*.db "$REPO_DIR"/*.db.tar.gz* "$REPO_DIR"/*.files "$REPO_DIR"/*.files.tar.gz* \
       "$REPO_DIR"/*.db.sig "$REPO_DIR"/*.files.sig
-repo-add --sign -k "$KEY_ID" "$REPO_DIR/$DB_NAME.db.tar.gz" "${pkgs[@]}"
+repo-add --sign --include-sigs -k "$KEY_ID" "$REPO_DIR/$DB_NAME.db.tar.gz" "${pkgs[@]}"
 
 # repo-add emits <name>.db -> <name>.db.tar.gz symlinks. Static hosts like
 # raw.githubusercontent.com don't reliably resolve in-repo symlinks, so

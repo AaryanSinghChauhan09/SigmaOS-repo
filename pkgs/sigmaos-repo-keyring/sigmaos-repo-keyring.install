@@ -36,7 +36,7 @@ post_upgrade() {
 post_remove() {
     if [[ -f "$PACMAN_CONF" ]]; then
         # Remove the managed block (from marker comment through the snippet).
-        sed -i '/^# SigmaOS overlay repository (managed by sigmaos-repo-keyring)$/,/^Server = /d' \
+        sed -i '/^# SigmaOS overlay repository (managed by sigmaos-repo-keyring)$/,/^Server[[:space:]]*=/d' \
             "$PACMAN_CONF" || true
     fi
 }
