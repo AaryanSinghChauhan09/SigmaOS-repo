@@ -25,8 +25,10 @@ for d in "${PKG_DIRS[@]}"; do
     for pkg in "$d"/*.pkg.tar.*; do
         [[ -e "$pkg" ]] || continue
         base="$(basename "$pkg")"
-        if [[ -e "$REPO_DIR/$base" ]]; then
-            echo "skip (exists): $base"
+        # Refresh when content differs (e.g. rebuilt package with a new
+        # embedded keyring); skip only true duplicates.
+        if [[ -e "$REPO_DIR/$base" ]] && cmp -s "$pkg" "$REPO_DIR/$base"; then
+            echo "skip (identical): $base"
             continue
         fi
         install -m644 "$pkg" "$REPO_DIR/$base"
@@ -45,7 +47,11 @@ if [[ ${#pkgs[@]} -eq 0 ]]; then
     echo "No packages in $REPO_DIR — nothing to add." >&2
     exit 1
 fi
-repo-add --verify --sign -k "$KEY_ID" "$REPO_DIR/$DB_NAME.db.tar.gz" "${pkgs[@]}"
+# Rebuild the db from scratch: repo-add gets every package, and stale db
+# files signed by a previous (ephemeral) key would fail --verify.
+rm -f "$REPO_DIR"/*.db "$REPO_DIR"/*.db.tar.gz* "$REPO_DIR"/*.files "$REPO_DIR"/*.files.tar.gz* \
+      "$REPO_DIR"/*.db.sig "$REPO_DIR"/*.files.sig
+repo-add --sign -k "$KEY_ID" "$REPO_DIR/$DB_NAME.db.tar.gz" "${pkgs[@]}"
 
 echo "Repo '$BRANCH' updated at $REPO_DIR (db: $DB_NAME)"
 echo "Signatures produced with key: $KEY_ID"
