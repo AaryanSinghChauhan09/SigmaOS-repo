@@ -1,0 +1,27 @@
+# Maintainer: SigmaOS Team <sigmaos@sigmaos.local>
+pkgname=sigmaos-base
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="SigmaOS base meta-package — documents everything SigmaOS adds on top of Arch base"
+arch=('any')
+url="https://github.com/AaryanSinghChauhan09/SigmaOS"
+license=('GPL-3.0-or-later')
+dependencies=(
+    'sigmaos-repo-keyring'
+    'base'
+    'base-devel'
+    'archlinux-keyring'
+    'pacman-contrib'
+    'reflector'
+    'btrfs-progs'
+    'mkinitcpio'
+    'sudo'
+    'git'
+)
+backup=()
+options=()
+
+package() {
+    # Meta-package: the dependency list IS the product.
+    :
+}

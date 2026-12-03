@@ -1,0 +1,24 @@
+[component]
+name = "sigmaos-repo"
+id = "sigmaos-repo"
+kind = "infra"
+tier = 2
+stability = "beta"
+language = "shell"
+license = "GPL-3.0-or-later"
+description = "SigmaOS binary overlay repository — pacman repo-add layout, GPG signing, and publish tooling for repo.sigmaos"
+upstream = []
+
+[contract]
+provides = ["sigmaos_binary_repo"]
+depends_on = []
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[maturity]
+status = "Scaffold"
+test_evidence = "pending: repo-update.sh dry-run"
+next_milestone = "First signed package published to repo.sigmaos"

@@ -1,0 +1,19 @@
+# Maintainer: SigmaOS Team <sigmaos@sigmaos.local>
+pkgname=sigmaos-repo-keyring
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="SigmaOS package repository signing key and pacman repo configuration"
+arch=('any')
+url="https://github.com/AaryanSinghChauhan09/SigmaOS-repo"
+license=('GPL-3.0-or-later')
+dependencies=('pacman')
+install=sigmaos-repo-keyring.install
+source=("sigmaos-repo.gpg" "pacman.conf.snippet")
+sha256sums=('SKIP' 'SKIP')  # key material is release-generated; pin hash at release time
+
+package() {
+    install -Dm644 "$srcdir/sigmaos-repo.gpg" \
+        "$pkgdir/usr/share/pacman/keyrings/sigmaos-repo.gpg"
+    install -Dm644 "$srcdir/pacman.conf.snippet" \
+        "$pkgdir/usr/share/sigmaos-repo-keyring/pacman.conf.snippet"
+}

@@ -1,0 +1,16 @@
+# Build artifacts
+*.pkg.tar.*
+*.sig
+repo.db*
+repo.files*
+sigmaos.db*
+sigmaos.files*
+src/
+pkg/
+
+# Signing material — public keys only; private keys never committed.
+keys/*.key
+keys/*.asc
+keys/secring.gpg
+keys/pubring.gpg
+pkgs/*/sigmaos-repo.gpg

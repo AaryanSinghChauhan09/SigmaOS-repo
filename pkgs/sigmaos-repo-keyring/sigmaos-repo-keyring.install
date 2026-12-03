@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Idempotently enable the [sigmaos] repo in /etc/pacman.conf and import the
+# repo signing key into the pacman keyring.
+set -euo pipefail
+
+KEYRING=/usr/share/pacman/keyrings/sigmaos-repo.gpg
+PACMAN_CONF=/etc/pacman.conf
+SNIPPET=/usr/share/sigmaos-repo-keyring/pacman.conf.snippet
+
+post_install() {
+    # Import the repo public key (best-effort; pacman-key may be unavailable
+    # in very early boot contexts).
+    if command -v pacman-key >/dev/null 2>&1 && [[ -f "$KEYRING" ]]; then
+        pacman-key --add "$KEYRING" || true
+        # Locally sign (trust) the repo key — pacman rejects repo.db
+        # signatures from keys that are merely imported but untrusted.
+        FP="$(gpg --batch --with-colons --import-options show-only \
+              --import "$KEYRING" 2>/dev/null \
+              | awk -F: '/^fpr/{print $10; exit}')"
+        [[ -n "$FP" ]] && pacman-key --lsign-key "$FP" >/dev/null 2>&1 || true
+    fi
+
+    if [[ -f "$PACMAN_CONF" ]] && ! grep -q '^\[sigmaos\]' "$PACMAN_CONF"; then
+        {
+            echo ""
+            echo "# SigmaOS overlay repository (managed by sigmaos-repo-keyring)"
+            cat "$SNIPPET"
+        } >> "$PACMAN_CONF"
+    fi
+}
+
+post_upgrade() {
+    post_install
+}
+
+post_remove() {
+    if [[ -f "$PACMAN_CONF" ]]; then
+        # Remove the managed block (from marker comment through the snippet).
+        sed -i '/^# SigmaOS overlay repository (managed by sigmaos-repo-keyring)$/,/^Server = /d' \
+            "$PACMAN_CONF" || true
+    fi
+}
