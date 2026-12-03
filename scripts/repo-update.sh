@@ -53,5 +53,17 @@ rm -f "$REPO_DIR"/*.db "$REPO_DIR"/*.db.tar.gz* "$REPO_DIR"/*.files "$REPO_DIR"/
       "$REPO_DIR"/*.db.sig "$REPO_DIR"/*.files.sig
 repo-add --sign -k "$KEY_ID" "$REPO_DIR/$DB_NAME.db.tar.gz" "${pkgs[@]}"
 
+# repo-add emits <name>.db -> <name>.db.tar.gz symlinks. Static hosts like
+# raw.githubusercontent.com don't reliably resolve in-repo symlinks, so
+# materialize them as real files for publishing.
+for link in "$REPO_DIR/$DB_NAME.db" "$REPO_DIR/$DB_NAME.files" \
+            "$REPO_DIR/$DB_NAME.db.sig" "$REPO_DIR/$DB_NAME.files.sig"; do
+    if [[ -L "$link" ]]; then
+        target="$(readlink "$link")"
+        rm -f "$link"
+        [[ -f "$REPO_DIR/$target" ]] && cp -f "$REPO_DIR/$target" "$link"
+    fi
+done
+
 echo "Repo '$BRANCH' updated at $REPO_DIR (db: $DB_NAME)"
 echo "Signatures produced with key: $KEY_ID"

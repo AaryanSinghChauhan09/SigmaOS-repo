@@ -1,16 +1,14 @@
-# Build artifacts
-*.pkg.tar.*
-*.sig
-repo.db*
-repo.files*
-sigmaos.db*
-sigmaos.files*
-src/
-pkg/
+# Local build artifacts inside pkgs/*/ (never the published repo.sigmaos/)
+pkgs/*/src/
+pkgs/*/pkg/
+pkgs/*/*.pkg.tar.*
+pkgs/*/*.sig
+pkgs/*/.SRCINFO
+pkgs/*/sigmaos-repo.gpg
 
 # Signing material — public keys only; private keys never committed.
 keys/*.key
 keys/*.asc
 keys/secring.gpg
 keys/pubring.gpg
-pkgs/*/sigmaos-repo.gpg
+*.gpg
