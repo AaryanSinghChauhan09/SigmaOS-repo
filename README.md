@@ -16,6 +16,7 @@ repo.sigmaos/
   stable/x86_64/     # snapshot-tested overlay (repo.db, *.pkg.tar.*)
   unstable/x86_64/   # rolling overlay
 keys/                # public keys only — private signing key stays offline
+docs/                # key lifecycle, signing and release procedures
 scripts/
   repo-update.sh     # repo-add + GPG sign a branch
   repo-publish.sh    # rsync a branch to the mirror
