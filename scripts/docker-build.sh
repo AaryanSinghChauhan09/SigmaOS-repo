@@ -39,11 +39,18 @@ chown -R builder:builder "$REPO_ROOT" "$GNUPGHOME"
 # Local staging repo: packages built earlier in this run are published here
 # immediately so later packages can resolve them as dependencies (e.g.
 # sigmaos-calamares depends on calamares). Unsigned — SigLevel Never.
+# The repo must not be named "local": that name is already taken by ALPM's
+# installed-packages database and pacman refuses to register it.
 DEP_REPO=/tmp/sigmaos-dep-repo
+SIGMADEPS_DB=sigmadeps.db.tar.gz
 mkdir -p "$DEP_REPO"
-if ! grep -q '^\[local\]' /etc/pacman.conf; then
-    printf '\n[local]\nSigLevel = Never\nServer = file://%s\n' "$DEP_REPO" >> /etc/pacman.conf
+if ! grep -q '^\[sigmadeps\]' /etc/pacman.conf; then
+    printf '\n[sigmadeps]\nSigLevel = Never\nServer = file://%s\n' "$DEP_REPO" >> /etc/pacman.conf
 fi
+# Seed an empty db and install it into the sync dir: pacman -S (run by
+# makepkg -s) refuses to run while any configured repo has no local db.
+repo-add "$DEP_REPO/$SIGMADEPS_DB" >/dev/null 2>&1 || true
+install -m644 "$DEP_REPO/$SIGMADEPS_DB" /var/lib/pacman/sync/sigmadeps.db
 
 # --- Build each package
 BUILT=()
@@ -67,9 +74,11 @@ for pkgdir in "$REPO_ROOT"/pkgs/*/; do
         install -m644 "$artifact" "$DEP_REPO/"
     done
     shopt -u nullglob
-    repo-add "$DEP_REPO/local.db.tar.gz" "$DEP_REPO"/*.pkg.tar.zst >/dev/null 2>&1 || true
-    # file:// repos still need a sync before pacman sees the new db.
-    pacman -Sy local >/dev/null 2>&1 || true
+    repo-add "$DEP_REPO/$SIGMADEPS_DB" "$DEP_REPO"/*.pkg.tar.zst >/dev/null 2>&1 || true
+    # Sync dbs are stored as the downloaded .tar.gz verbatim, so copying the
+    # repo-add output into the sync dir is equivalent to `pacman -Sy` for
+    # this one repo (which `pacman -Sy <name>` cannot do anyway).
+    install -m644 "$DEP_REPO/$SIGMADEPS_DB" /var/lib/pacman/sync/sigmadeps.db
     BUILT+=("/repo/pkgs/$name")
 done
 

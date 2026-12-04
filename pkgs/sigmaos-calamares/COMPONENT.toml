@@ -1,0 +1,25 @@
+[component]
+name = "sigmaos-calamares"
+id = "sigmaos-calamares"
+kind = "installer"
+tier = 2
+stability = "beta"
+language = "yaml+shell"
+license = "GPL-3.0-or-later"
+description = "Calamares installer configuration for SigmaOS — guided/partitioned install with locale, keyboard, users, Btrfs/LUKS, GRUB, and systemd services"
+upstream = ["https://github.com/calamares/calamares"]
+
+[contract]
+provides = ["sigmaos_installer_calamares"]
+depends_on = []
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+install-path = "/etc/calamares"
+
+[maturity]
+status = "Scaffold"
+test_evidence = "pending: dry-run install in VM"
+next_milestone = "Successful unattended install of ISO in QEMU"

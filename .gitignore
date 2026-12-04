@@ -12,3 +12,12 @@ keys/*.asc
 keys/secring.gpg
 keys/pubring.gpg
 *.gpg
+
+# sigmaos-calamares ships its /etc/calamares payload from src/ — it is
+# source, not a build artifact.
+!pkgs/sigmaos-calamares/src/
+!pkgs/sigmaos-calamares/src/**
+
+# Downloaded makepkg sources are build artifacts, not repo content.
+pkgs/*/*.tar.gz
+pkgs/*/*.tar.xz

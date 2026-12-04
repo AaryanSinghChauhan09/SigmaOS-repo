@@ -1,0 +1,20 @@
+---
+componentName: SigmaOS
+welcomeStyleCalamares: true
+productName: SigmaOS
+shortVersion: "2026.12"
+version: "2026.12"
+shortedVersion: "26.12"
+buildDate: "2026-12-03"
+isoName: SigmaOS
+isoVersion: "2026.12"
+releaseNotesUrl: "https://github.com/AaryanSinghChauhan09/SigmaOS/wiki"
+knownIssuesUrl: "https://github.com/AaryanSinghChauhan09/SigmaOS/issues"
+supportUrl: "https://github.com/AaryanSinghChauhan09/SigmaOS/discussions"
+parentUrl: "https://archlinux.org"
+requiresSystemd: true
+windowExpanding: false
+
+imageUrl: "@ImageDir@/logo.png"
+productLogo: "@ImageDir@/logo.png"
+productIcon: "@ImageDir@/logo.png"

@@ -21,4 +21,4 @@ docs = "github-wiki"
 [maturity]
 status = "Scaffold"
 test_evidence = "pending: repo-update.sh dry-run"
-next_milestone = "First signed package published to repo.sigmaos"
+next_milestone = "Superseded by SigmaOS-pkgs for package recipes; keep as branch/signing scaffold"

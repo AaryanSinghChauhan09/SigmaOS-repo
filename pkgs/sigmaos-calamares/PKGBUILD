@@ -1,0 +1,30 @@
+# Maintainer: SigmaOS Team <sigmaos@sigmaos.local>
+pkgname=sigmaos-calamares
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="SigmaOS Calamares installer configuration — guided install, Btrfs/LUKS, GRUB, systemd"
+arch=('any')
+url="https://github.com/AaryanSinghChauhan09/SigmaOS"
+license=('GPL-3.0-or-later')
+depends=('calamares')
+backup=(
+    'etc/calamares/settings.conf'
+    'etc/calamares/modules/bootloader.conf'
+    'etc/calamares/modules/fstab.conf'
+    'etc/calamares/modules/keyboard.conf'
+    'etc/calamares/modules/locale.conf'
+    'etc/calamares/modules/partition.conf'
+    'etc/calamares/modules/services-systemd.conf'
+    'etc/calamares/modules/summary.conf'
+    'etc/calamares/modules/umount.conf'
+    'etc/calamares/modules/unpackfs.conf'
+    'etc/calamares/modules/users.conf'
+    'etc/calamares/modules/welcome.conf'
+    'etc/calamares/branding/sigmaos/branding.desc'
+)
+
+package() {
+    # Payload lives in ./src next to this PKGBUILD (no makepkg sources).
+    mkdir -p "$pkgdir/etc/calamares"
+    cp -a "$startdir/src/etc/calamares/." "$pkgdir/etc/calamares/"
+}
