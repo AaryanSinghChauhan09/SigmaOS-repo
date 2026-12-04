@@ -25,6 +25,9 @@ for d in "${PKG_DIRS[@]}"; do
     for pkg in "$d"/*.pkg.tar.*; do
         [[ -e "$pkg" ]] || continue
         [[ "$pkg" == *.sig ]] && continue
+        # Debug packages belong in a separate debug repo (Arch convention);
+        # they are large and must not bloat the main repo or git history.
+        [[ "$(basename "$pkg")" == *-debug-*.pkg.tar.* ]] && { echo "skip (debug pkg): $(basename "$pkg")"; continue; }
         base="$(basename "$pkg")"
         # Refresh when content differs (e.g. rebuilt package with a new
         # embedded keyring); skip only true duplicates.
@@ -53,7 +56,7 @@ DB_NAME="${SIGMAOS_REPO_NAME:-sigmaos}"
 shopt -s nullglob
 pkgs=()
 for pkg in "$REPO_DIR"/*.pkg.tar.*; do
-    [[ "$pkg" == *.sig ]] || pkgs+=("$pkg")
+    [[ "$pkg" == *.sig ]] || [[ "$(basename "$pkg")" == *-debug-*.pkg.tar.* ]] || pkgs+=("$pkg")
 done
 if [[ ${#pkgs[@]} -eq 0 ]]; then
     echo "No packages in $REPO_DIR — nothing to add." >&2
