@@ -1,0 +1,26 @@
+# AGENTS.md — SigmaOS-repo
+
+Binary package overlay repository (`repo.sigmaos`) for SigmaOS — the
+EndeavourOS-style curated package layer on top of Arch Linux.
+
+## Rules
+
+- **Overlay only.** Never commit or repackage upstream Arch packages —
+  `repo.sigmaos` carries SigmaOS's own `sigmaos-*` packages only.
+- **No private key material.** GPG secret keys live outside the repo
+  (maintainer keyring / secrets manager). `keys/` holds public keys only;
+  `.gitignore` enforces this — do not weaken it.
+- Packages are built via `scripts/build-packages.sh` (Docker `makepkg`),
+  added with `scripts/repo-update.sh`, published with
+  `scripts/repo-publish.sh`. Do not hand-edit repo db files.
+- Debug packages (`*-debug-*`) are excluded from the repo — they bloat the
+  git history and belong in a separate debug repo.
+- Large source tarballs must not be committed; PKGBUILDs fetch sources at
+  build time.
+- GPL-3.0-or-later. SigmaOS identity only.
+- Component manifest: `COMPONENT.toml`.
+
+## Verification
+
+- `bash -n` on every script before committing.
+- After `repo-update.sh`, verify `sigmaos.db` signature with `gpg --verify`.
