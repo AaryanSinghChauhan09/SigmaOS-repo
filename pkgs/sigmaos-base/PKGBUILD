@@ -17,6 +17,10 @@ dependencies=(
     'mkinitcpio'
     'sudo'
     'git'
+    'earlyoom'
+    'logrotate'
+    'sof-firmware'
+    'plocate'
 )
 backup=()
 options=()
