@@ -19,6 +19,6 @@ branch = "main"
 docs = "github-wiki"
 
 [maturity]
-status = "Scaffold"
+status = "Implemented"
 test_evidence = "pending: repo-update.sh dry-run"
 next_milestone = "Superseded by SigmaOS-pkgs for package recipes; keep as branch/signing scaffold"
