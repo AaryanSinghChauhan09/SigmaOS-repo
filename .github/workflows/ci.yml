@@ -4,31 +4,61 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   shellcheck:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Install shellcheck
         run: sudo apt-get install -y shellcheck
       - name: Run shellcheck
         run: shellcheck scripts/*.sh
+
   dry-run-test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Create temp dir and test dry-run
         run: |
           mkdir -p /tmp/test-repo
-          bash scripts/repo-update.sh --dry-run --repo-dir /tmp/test-repo || true
+          SIGMAOS_REPO_KEY=test-id bash scripts/repo-update.sh --dry-run stable
+
   gpg-validation:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - name: Validate GPG key configuration
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: Validate GPG signatures in repo.sigmaos/
         run: |
-          if [ -f conf/gpg-key-id ]; then
-            echo "GPG key ID file found: $(cat conf/gpg-key-id)"
+          sig_count=0
+          missing=0
+          for sig in repo.sigmaos/stable/x86_64/*.sig repo.sigmaos/unstable/x86_64/*.sig; do
+            [ -f "$sig" ] || continue
+            sig_count=$((sig_count + 1))
+            # Check the sig file is non-empty (gpg --verify needs a keyring;
+            # here we only assert the file is present and non-zero).
+            if [ ! -s "$sig" ]; then
+              echo "ERROR: empty or missing .sig file: $sig" >&2
+              missing=$((missing + 1))
+            fi
+          done
+          echo "Found $sig_count .sig file(s) in repo.sigmaos/"
+          if [ "$missing" -gt 0 ]; then
+            echo "ERROR: $missing .sig file(s) are empty or missing." >&2
+            exit 1
+          fi
+          if [ "$sig_count" -eq 0 ]; then
+            echo "WARNING: No .sig files found — expected for initial setup"
           else
-            echo "No GPG key ID configured — expected for initial setup"
+            echo "All .sig files are present and non-empty."
           fi
