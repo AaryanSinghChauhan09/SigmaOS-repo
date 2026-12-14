@@ -1,12 +1,12 @@
 # Changelog
 
-All notable changes to `SigmaOS-repo` are documented in this file.
-
-The format is based on Keep a Changelog, and this project adheres to
-Semantic Versioning for its component contract.
+All notable changes to SigmaOS-repo are documented here.
+This project follows a rolling-release model — no version tags.
 
 ## [Unreleased]
-
-### Added
-
-- Initial SigmaOS component implementation: SigmaOS binary overlay repository — pacman repo-add layout, GPG signing, and publish tooling for repo.sigmaos
+- Added COMPONENT.toml with cross_references governance
+- Fixed shellcheck findings in scripts/
+- Made repo-update.sh atomic with lockfile and --dry-run flag
+- Added scripts/key-rotation.sh for GPG key lifecycle management
+- Added GitHub Actions CI (shellcheck/dry-run/gpg-validation)
+- Added wiki/ directory with Home, Architecture, Development, Key-Management, Changelog

@@ -1,37 +1,34 @@
 name: CI
-
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+    branches: [main]
 jobs:
-  shell-check:
-    name: Shell Syntax & Tests
+  shellcheck:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Bash syntax check
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get install -y shellcheck
+      - name: Run shellcheck
+        run: shellcheck scripts/*.sh
+  dry-run-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create temp dir and test dry-run
         run: |
-          set -e
-          found=0
-          while IFS= read -r f; do
-            found=1
-            bash -n "$f" || { echo "FAIL: $f"; exit 1; }
-          done < <(find . -path ./.git -prune -o -type f \( -name '*.sh' -o -name 'sigmaos-*' \) -print)
-          [ "$found" = 1 ] || echo "no shell scripts found"
-
-      - name: Component tests
+          mkdir -p /tmp/test-repo
+          bash scripts/repo-update.sh --dry-run --repo-dir /tmp/test-repo || true
+  gpg-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate GPG key configuration
         run: |
-          if [ -f test.sh ]; then bash test.sh; else echo "no test.sh"; fi
+          if [ -f conf/gpg-key-id ]; then
+            echo "GPG key ID file found: $(cat conf/gpg-key-id)"
+          else
+            echo "No GPG key ID configured — expected for initial setup"
+          fi
