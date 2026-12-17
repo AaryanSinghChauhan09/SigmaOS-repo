@@ -24,3 +24,7 @@ EndeavourOS-style curated package layer on top of Arch Linux.
 
 - `bash -n` on every script before committing.
 - After `repo-update.sh`, verify `sigmaos.db` signature with `gpg --verify`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-repo-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
