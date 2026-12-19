@@ -1,6 +1,6 @@
 ---
 name: sigmaos-repo-maintenance
-description: Maintain SigmaOS-repo (system): Signed pacman overlay repository for SigmaOS
+description: "Maintain SigmaOS-repo (system): Signed pacman overlay repository for SigmaOS"
 ---
 
 # SigmaOS-repo Maintenance & Parity Skill
