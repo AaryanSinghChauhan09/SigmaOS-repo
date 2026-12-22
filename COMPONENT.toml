@@ -8,5 +8,9 @@ language = "shell"
 consumed_by = ["SigmaOS-ISO", "SigmaOS-build-system"]
 consumes = ["SigmaOS-mirror"]
 
+[contract]
+provides = ["sigmaos-repo"]
+depends_on = []
+
 [maturity]
 status = "implemented"
