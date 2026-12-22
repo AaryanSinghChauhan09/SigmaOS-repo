@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-repo
 - **Description:** Signed pacman overlay repository for SigmaOS
-- **Implementation:** 27 shell script(s), ~1865 LOC
+- **Implementation:** 27 shell script(s), ~1866 LOC
 - **Language:** shell · **Maturity:** implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** docs: sync component description from manifest across doc surfaces (2026-12-22)
+- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
