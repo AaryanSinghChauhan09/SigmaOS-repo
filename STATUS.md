@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS binary overlay repository — pacman repo-add layout, GPG signing, and publish tooling for repo.sigmaos
+- **Description:** Signed pacman overlay repository for SigmaOS
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `sigmaos-repo` · Version `0.1.0` · Kind `infra` · Category `sigmaos`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
