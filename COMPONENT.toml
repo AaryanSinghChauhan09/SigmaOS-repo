@@ -2,6 +2,7 @@
 name = "SigmaOS-repo"
 version = "0.1.0"
 description = "Signed pacman overlay repository for SigmaOS"
+license = "GPL-3.0-or-later"
 language = "shell"
 
 [cross_references]
